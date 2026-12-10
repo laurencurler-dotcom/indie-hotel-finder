@@ -1,0 +1,16 @@
+# Copy to config.yaml and edit. It holds no secrets (keys go in .env).
+destination: "Provincetown, MA"
+check_in: 2027-06-18
+check_out: 2027-06-20
+guests:
+  adults: 2
+  children: 0
+max_price_per_night: 300        # USD, pre-tax
+bed_preference: [two_beds, king, queen]   # soft preference, best first
+pets: null                      # e.g. {type: dog, weight_lb: 40}
+exclude: []                     # names or domains you've already checked
+max_properties: 50
+concurrency: 4
+max_cost_usd: 10.0              # global budget cap across Google + Anthropic
+# Extra chain names to drop, on top of the built-in list.
+chain_denylist_extra: []

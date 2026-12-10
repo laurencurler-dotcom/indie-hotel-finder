@@ -1,0 +1,19 @@
+# Secrets: never commit
+.env
+
+# Local data: Places data and scraped pages must not be published
+*.db
+*.sqlite
+*.sqlite3
+data/
+tests/fixtures/live/
+output/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/

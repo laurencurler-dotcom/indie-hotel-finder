@@ -1,0 +1,86 @@
+# FICTIONAL demo data. Harbor Point, MA does not exist, and neither do these inns.
+# Coordinates sit in open water in Cape Cod Bay on purpose, so no pin lands on a real
+# property. Websites use the reserved example.com domain; phones use 555-01xx.
+destination: "Harbor Point, MA (fictional)"
+center: {lat: 41.9500, lng: -70.4500}
+places:
+  - place_id: demo-001
+    name: The Gull & Lantern Inn
+    address: 12 Wharf Lane, Harbor Point, MA (fictional)
+    lat: 41.9512
+    lng: -70.4488
+    phone: "(508) 555-0101"
+    website: https://gull-lantern.example.com/
+    rating: 4.8
+    review_count: 214
+    types: [inn, lodging]
+  - place_id: demo-002
+    name: Saltbox Guest House
+    address: 3 Cranberry Row, Harbor Point, MA (fictional)
+    lat: 41.9494
+    lng: -70.4521
+    phone: "(508) 555-0102"
+    website: https://saltbox.example.com/
+    rating: 4.6
+    review_count: 98
+    types: [guest_house, lodging]
+  - place_id: demo-003
+    name: Tidewater Bed & Breakfast
+    address: 41 Commercial Way, Harbor Point, MA (fictional)
+    lat: 41.9531
+    lng: -70.4459
+    phone: "(508) 555-0103"
+    website: https://tidewater-bb.example.com/
+    rating: 4.9
+    review_count: 57
+    types: [bed_and_breakfast, lodging]
+  - place_id: demo-004
+    name: Dune Rose Cottages
+    address: 220 Bay Road, Harbor Point, MA (fictional)
+    lat: 41.9576
+    lng: -70.4362
+    phone: "(508) 555-0104"
+    website: https://dunerose.example.com/
+    rating: 4.4
+    review_count: 131
+    types: [cottage, lodging]
+  - place_id: demo-005
+    name: The Captain's Watch
+    address: 8 Lighthouse Hill, Harbor Point, MA (fictional)
+    lat: 41.9468
+    lng: -70.4552
+    phone: "(508) 555-0105"
+    website: https://captains-watch.example.com/
+    rating: 4.7
+    review_count: 342
+    types: [inn, lodging]
+  - place_id: demo-006
+    name: Beach Plum Boutique Hotel
+    address: 150 Commercial Way, Harbor Point, MA (fictional)
+    lat: 41.9545
+    lng: -70.4421
+    phone: "(508) 555-0106"
+    website: https://beachplum.example.com/
+    rating: 4.5
+    review_count: 420
+    types: [hotel, lodging]
+  - place_id: demo-007
+    name: Moorings Guest House
+    address: 27 Anchor Street, Harbor Point, MA (fictional)
+    lat: 41.9503
+    lng: -70.4505
+    phone: "(508) 555-0107"
+    website: null          # phone-only inn: exercises the call-list path
+    rating: 4.3
+    review_count: 46
+    types: [guest_house, lodging]
+  - place_id: demo-008
+    name: Sea Lavender Inn
+    address: 5 Pilgrim Path, Harbor Point, MA (fictional)
+    lat: 41.9459
+    lng: -70.4588
+    phone: "(508) 555-0108"
+    website: https://sealavender.example.com/
+    rating: 4.6
+    review_count: 188
+    types: [inn, lodging]
