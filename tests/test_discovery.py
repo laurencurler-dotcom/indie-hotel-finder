@@ -105,3 +105,19 @@ def test_expand_viewport_grows_box():
     big = discovery.expand_viewport(VIEWPORT, 1.0)
     assert big["low"]["latitude"] < VIEWPORT["low"]["latitude"]
     assert big["high"]["longitude"] > VIEWPORT["high"]["longitude"]
+
+
+def test_name_rescues_mistyped_small_inn():
+    from hotelfinder.models import Place
+    assert discovery.looks_like_lodging(Place(place_id="a", name="Hideawayhill Accomodations",
+                                              types=["point_of_interest"]))
+    assert not discovery.looks_like_lodging(Place(place_id="b", name="Inn Tavern Restaurant",
+                                                  types=["restaurant"]))
+    assert not discovery.looks_like_lodging(Place(place_id="c", name="Lobster Pot",
+                                                  types=["restaurant"]))
+
+
+def test_discovery_does_not_cap_by_reviews(tmp_path, cfg):
+    cfg.max_properties = 1
+    rep = discovery.discover(cfg, db.connect(tmp_path / "t.db"), make_client(FakePlaces()))
+    assert rep.kept >= 2

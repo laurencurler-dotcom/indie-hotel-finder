@@ -9,7 +9,7 @@ max_price_per_night: 300        # USD, pre-tax
 bed_preference: [two_beds, king, queen]   # soft preference, best first
 pets: null                      # e.g. {type: dog, weight_lb: 40}
 exclude: []                     # names or domains you've already checked
-max_properties: 50
+max_properties: 50              # cap on sites checked for availability (not on discovery)
 concurrency: 4
 max_cost_usd: 10.0              # global budget cap across Google + Anthropic
 # Extra chain names to drop, on top of the built-in list.

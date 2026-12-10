@@ -57,6 +57,26 @@ LODGING_TYPES = {
     "farmstay", "private_guest_room", "campground", "rv_park",
 }
 
+# Small inns are often mis-typed in Google (e.g. only "point_of_interest"); keep them
+# if the name says they're lodging.
+LODGING_NAME_WORDS = ("inn", "b&b", "bed and breakfast", "bed & breakfast", "guest house",
+                      "guesthouse", "accommodations", "accomodations", "lodge", "lodging",
+                      "cottage", "suites", "hotel", "motel", "rooms")
+
+
+NON_LODGING_TYPES = {"restaurant", "bar", "cafe", "food", "meal_takeaway", "night_club",
+                     "store", "real_estate_agency"}
+
+
+def looks_like_lodging(p: Place) -> bool:
+    if LODGING_TYPES.intersection(p.types):
+        return True
+    if NON_LODGING_TYPES.intersection(p.types):
+        return False
+    name = f" {p.name.lower()} "
+    return any(f" {w} " in name or name.strip().endswith(w) for w in LODGING_NAME_WORDS)
+
+
 USER_AGENT = "indie-hotel-finder/0.1 (personal research tool)"
 
 
@@ -236,7 +256,7 @@ def discover(cfg: SearchConfig, conn: sqlite3.Connection, client: PlacesClient,
     # 3. Filter to independent, open lodging.
     kept: list[Place] = []
     for p in seen.values():
-        if not LODGING_TYPES.intersection(p.types):
+        if not looks_like_lodging(p):
             report.drop("not lodging", p.name)
         elif p.business_status and p.business_status != "OPERATIONAL":
             report.drop("closed", p.name)
@@ -247,12 +267,9 @@ def discover(cfg: SearchConfig, conn: sqlite3.Connection, client: PlacesClient,
         else:
             kept.append(p)
 
-    # Most-reviewed first when capping, so the cap drops obscure listings, not good ones.
-    kept.sort(key=lambda p: (p.review_count or 0), reverse=True)
-    for p in kept[cfg.max_properties:]:
-        report.drop("over max_properties", p.name)
-    kept = kept[: cfg.max_properties]
-
+    # No cap here: discovery is cheap, and capping by review count would drop exactly the
+    # small inns this tool exists to find. `max_properties` limits the costly later
+    # stages (site fetching, availability checks) instead.
     for p in kept:
         db.upsert_place(conn, p, now)
     conn.commit()
