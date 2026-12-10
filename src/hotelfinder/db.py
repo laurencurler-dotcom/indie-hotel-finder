@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS place_details (
 CREATE TABLE IF NOT EXISTS places_queries (
     query_key   TEXT PRIMARY KEY,   -- hash of query text + area + type
     query_text  TEXT NOT NULL,
-    place_ids   TEXT NOT NULL,      -- JSON list
+    place_ids   TEXT NOT NULL,      -- JSON: raw results (Places content, same TTL)
     fetched_at  TEXT NOT NULL
 );
 

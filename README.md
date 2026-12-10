@@ -4,8 +4,8 @@ Find small independent lodging (inns, B&Bs, guesthouses, boutique hotels) that t
 booking sites miss, check live availability on each property's **own** booking page,
 and see the results on a map.
 
-> Status: **milestone 1 of 7**: project skeleton, config, database, CLI, demo data.
-> Discovery (Google Places) and booking-engine detection come next.
+> Status: **milestone 2 of 7**: discovery via Google Places and a map page.
+> Booking-engine detection comes next.
 
 ## Why
 
@@ -46,7 +46,14 @@ For a real search, bring your own keys:
 cp .env.example .env               # add your Google key (never committed)
 cp config.example.yaml config.yaml # set destination, dates, budget
 hotelfinder show-config            # checks the config and that keys are set
+hotelfinder discover --dry-run     # planned Google calls + worst-case cost, spends nothing
+hotelfinder discover               # search (about $0.66 worst case per destination)
+hotelfinder list                   # table of independents found
+hotelfinder map                    # writes output/map.html: open it in a browser
 ```
+
+`map` also works on the demo data. The generated page contains your key, so it's
+written to the git-ignored `output/` folder; don't publish it.
 
 ## Your own API key
 
@@ -70,7 +77,7 @@ allowance.
 ## Roadmap
 
 1. ~~Scaffold, config, SQLite schema, CLI~~
-2. Discovery via Google Places, plus a first map of results
+2. ~~Discovery via Google Places, plus a first map of results~~
 3. Booking-engine detection and engine distribution
 4. Adapter for the most common engine
 5. AI browser-agent fallback (with step, token and cost caps)

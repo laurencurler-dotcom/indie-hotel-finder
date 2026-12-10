@@ -1,7 +1,7 @@
 """Command-line interface.
 
-Milestone 1: init-db, seed-demo, list, show-config, engines.
-`discover` (milestone 2) and `detect` (milestone 3) are stubs for now.
+Milestones 1-2: init-db, seed-demo, list, show-config, discover, map, engines.
+`detect` (milestone 3) is a stub for now.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Optional
 
 import typer
 
-from . import db, demo
+from . import db, demo, discovery, mapview
 from .config import load_config, load_secrets
 
 app = typer.Typer(add_completion=False, help="Find independent inns the big booking sites miss.")
@@ -95,11 +95,71 @@ def engines(db_path: Path = DbOpt) -> None:
 
 
 @app.command()
-def discover(config: Path = ConfigOpt, dry_run: bool = typer.Option(
-        False, "--dry-run", help="Show planned API calls and estimated cost; spend nothing.")) -> None:
-    """[Milestone 2] Find independent lodging via Google Places."""
-    typer.echo("Not built yet (milestone 2).")
-    raise typer.Exit(1)
+def discover(
+    config: Path = ConfigOpt,
+    db_path: Path = DbOpt,
+    destination: Optional[str] = typer.Option(None, help="Override destination."),
+    radius_km: float = typer.Option(0.0, help="Widen the search area by this many km."),
+    dry_run: bool = typer.Option(False, "--dry-run",
+                                 help="Show planned API calls and worst-case cost; spend nothing."),
+) -> None:
+    """Find independent lodging via Google Places (needs your own key)."""
+    cfg = _search_config(config, destination)
+    if dry_run:
+        typer.echo(f"Planned Google Places calls for '{cfg.destination}' (worst case):")
+        for c in discovery.plan(cfg):
+            typer.echo(f"  {c.max_requests} x {c.sku:<23} ${c.max_usd:5.2f}  {c.purpose}")
+        typer.echo(f"Worst case: ${discovery.plan_max_usd(cfg):.2f} "
+                   f"(budget ${cfg.max_cost_usd:.2f}). Cached searches cost nothing. "
+                   "Usually within Google's free monthly allowance.")
+        return
+    key = load_secrets().google_places_api_key
+    if not key:
+        typer.echo("GOOGLE_PLACES_API_KEY is not set. Copy .env.example to .env and add your key.")
+        raise typer.Exit(1)
+    conn = db.connect(db_path)
+    try:
+        rep = discovery.discover(cfg, conn, discovery.PlacesClient(key), radius_km=radius_km)
+    except discovery.BudgetExceeded as e:
+        typer.echo(str(e))
+        raise typer.Exit(1)
+    finally:
+        conn.close()
+    calls = sum(rep.requests.values())
+    typer.echo(f"Found {rep.found} places; kept {rep.kept} independents.")
+    for reason, names in rep.dropped.items():
+        shown = ", ".join(names[:5]) + (" ..." if len(names) > 5 else "")
+        typer.echo(f"  dropped {len(names)} ({reason}): {shown}")
+    typer.echo(f"API calls: {calls} (+{rep.cache_hits} from cache), est. ${rep.est_usd:.2f}")
+    typer.echo("Next: `hotelfinder list` or `hotelfinder map`.")
+
+
+@app.command("map")
+def make_map(
+    db_path: Path = DbOpt,
+    out: Path = typer.Option(mapview.DEFAULT_OUT, "--out", help="HTML file to write (git-ignored)."),
+    title: str = typer.Option("Independent lodging", help="Page title."),
+) -> None:
+    """Write an HTML page: Google map with numbered pins plus a linked list."""
+    conn = db.connect(db_path)
+    db.purge_expired_details(conn)
+    conn.commit()
+    places = db.list_places(conn)
+    conn.close()
+    if not places:
+        typer.echo("No properties yet. Run `discover`, or `seed-demo` for sample data.")
+        raise typer.Exit(1)
+    places.sort(key=lambda p: (-(p.rating or 0), -(p.review_count or 0)))
+    note = "fictional demo data" if all(p.source == "demo" for p in places) else ""
+    key = load_secrets().google_places_api_key
+    path = mapview.write(places, title, key, out, note=note)
+    typer.echo(f"Wrote {path}  (open it in a browser)")
+    if not key:
+        typer.echo("No GOOGLE_PLACES_API_KEY set: the list works but the map won't load.")
+
+
+def _search_config(config: Path, destination: Optional[str]):
+    return load_config(config if config.exists() else None, {"destination": destination})
 
 
 @app.command()
