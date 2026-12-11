@@ -1,6 +1,9 @@
 # Secrets: never commit
 .env
 
+# Local search settings (copy of config.example.yaml)
+config.yaml
+
 # Local data: Places data and scraped pages must not be published
 *.db
 *.sqlite
