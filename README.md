@@ -68,8 +68,10 @@ allowance.
 - **Google Places data is not stored long term.** Only place IDs are kept; names,
   addresses, ratings and so on expire after 24 hours and are refetched. Nothing from
   Google is committed to this repo.
-- **Demo data is fictional.** `demo/harbor_point.yaml` is an invented town with
-  invented inns (example.com websites, 555-01xx phone numbers).
+- **Demo data is fictional.** `demo/harbor_point.yaml` holds invented inns in an
+  invented town, "Harbor Point" (example.com websites, 555-01xx phone numbers). The
+  pins sit on public streets in Chatham, MA so the map has real roads under them;
+  no real inn or business is represented.
 - **Polite crawling.** Honors robots.txt, 1 request per 2 s per site, an honest user
   agent, and no CAPTCHA or bot-detection bypassing. Blocked sites go to the call list.
 - **Availability is a snapshot.** Always confirm on the inn's live booking page.
