@@ -85,3 +85,22 @@ allowance.
 5. AI browser-agent fallback (with step, token and cost caps)
 6. Ranking, map page, shortlist and call list
 7. More engine adapters
+
+### Planned results view
+
+People scan the first few results, not fifty, and they want different things: some
+sort by price, others want the best-reviewed B&B in town. So discovery keeps every
+independent place it finds, and the results page does the narrowing:
+
+- **10 at a time**, with "show 10 more" (no pagination).
+- **Only places with rooms for your dates and under your budget**, once availability
+  checks exist. That filter does most of the narrowing.
+- **Three sorts:** *Best match* (default; blends price, rating and review count),
+  *Lowest price*, and *Top rated*.
+- **Price comes from the inn's own booking page** (the real nightly rate for your
+  dates). Google Places gives no price for small lodging: in a Provincetown test,
+  0 of 63 places had a price level or price range.
+- **"Top rated" adjusts for few reviews**: a 5.0 from 12 reviews is pulled toward the
+  town's average, so it doesn't outrank a 4.8 from 400.
+- **Google's stars are guest ratings, not hotel class**; the page labels them that way.
+- Places whose price can't be read go to the call list rather than getting a guess.
