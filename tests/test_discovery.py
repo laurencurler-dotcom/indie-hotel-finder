@@ -121,3 +121,10 @@ def test_discovery_does_not_cap_by_reviews(tmp_path, cfg):
     cfg.max_properties = 1
     rep = discovery.discover(cfg, db.connect(tmp_path / "t.db"), make_client(FakePlaces()))
     assert rep.kept >= 2
+
+
+def test_aggregator_listings_are_dropped():
+    assert discovery.is_aggregator("https://www.bluepillow.com/search/123")
+    assert discovery.is_aggregator("https://www.airbnb.com/rooms/1")
+    assert not discovery.is_aggregator("https://gull-lantern.example.com/")
+    assert not discovery.is_aggregator(None)

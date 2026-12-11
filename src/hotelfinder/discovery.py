@@ -77,6 +77,18 @@ def looks_like_lodging(p: Place) -> bool:
     return any(f" {w} " in name or name.strip().endswith(w) for w in LODGING_NAME_WORDS)
 
 
+# Listings whose "website" is an aggregator/rental platform aren't independents with their
+# own booking flow; the user already covers those sites.
+AGGREGATOR_DOMAINS = ("airbnb.", "vrbo.", "booking.com", "expedia.", "hotels.com",
+                      "tripadvisor.", "bluepillow.", "trivago.", "kayak.", "agoda.",
+                      "homeaway.", "evolve.com", "hipcamp.", "priceline.")
+
+
+def is_aggregator(website: str | None) -> bool:
+    w = (website or "").lower()
+    return any(d in w for d in AGGREGATOR_DOMAINS)
+
+
 USER_AGENT = "indie-hotel-finder/0.1 (personal research tool)"
 
 
@@ -260,6 +272,8 @@ def discover(cfg: SearchConfig, conn: sqlite3.Connection, client: PlacesClient,
             report.drop("not lodging", p.name)
         elif p.business_status and p.business_status != "OPERATIONAL":
             report.drop("closed", p.name)
+        elif is_aggregator(p.website):
+            report.drop("aggregator listing", p.name)
         elif cfg.is_chain(p.name):
             report.drop("chain", p.name)
         elif cfg.is_excluded(p.name, p.website):
